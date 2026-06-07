@@ -1,0 +1,13 @@
+from typing import Generic, TypeVar
+
+from pydantic import BaseModel, Field
+
+T = TypeVar("T")
+
+
+class PaginatedResponse(BaseModel, Generic[T]):
+    items: list[T]
+    total: int = Field(..., description="Total number of matching records")
+    page: int = Field(..., ge=1)
+    page_size: int = Field(..., ge=1)
+    total_pages: int = Field(..., ge=0)

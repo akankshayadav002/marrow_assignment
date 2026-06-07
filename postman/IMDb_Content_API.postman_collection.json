@@ -1,0 +1,141 @@
+{
+  "info": {
+    "name": "IMDb Content Upload & Review API",
+    "description": "Collection for testing CSV upload and content listing APIs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "job_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/health"
+      }
+    },
+    {
+      "name": "Upload CSV",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.job_id) {",
+              "    pm.collectionVariables.set('job_id', json.job_id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "../samples/sample_movies.csv"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/v1/uploads"
+      }
+    },
+    {
+      "name": "Get Upload Status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/v1/uploads/{{job_id}}"
+      }
+    },
+    {
+      "name": "List Content (default)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/content?page=1&page_size=20",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "content"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "page_size", "value": "20" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "List Content (filter by year)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/content?release_year=1995",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "content"],
+          "query": [{ "key": "release_year", "value": "1995" }]
+        }
+      }
+    },
+    {
+      "name": "List Content (filter by language)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/content?language=en",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "content"],
+          "query": [{ "key": "language", "value": "en" }]
+        }
+      }
+    },
+    {
+      "name": "List Content (sort by ratings desc)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/content?sort_by=ratings&sort_order=desc",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "content"],
+          "query": [
+            { "key": "sort_by", "value": "ratings" },
+            { "key": "sort_order", "value": "desc" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "List Content (sort by release_date asc)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/content?sort_by=release_date&sort_order=asc",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "content"],
+          "query": [
+            { "key": "sort_by", "value": "release_date" },
+            { "key": "sort_order", "value": "asc" }
+          ]
+        }
+      }
+    }
+  ]
+}
